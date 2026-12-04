@@ -1,0 +1,47 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "rsqlparse"
+version = "0.1.0"
+description = "Blazing-fast, zero-dependency, ReDoS-immune O(n) Rust drop-in replacement for sqlparse"
+readme = "README.md"
+license = { text = "BSD-3-Clause" }
+authors = [
+    { name = "Brixton Pham", email = "117471232+brixtonpham@users.noreply.github.com" },
+]
+keywords = ["sql", "parser", "formatter", "sqlparse", "rust", "pyo3"]
+requires-python = ">=3.9"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://github.com/brixtonpham/rsqlparse"
+Repository = "https://github.com/brixtonpham/rsqlparse"
+Issues = "https://github.com/brixtonpham/rsqlparse/issues"
+
+[project.scripts]
+rsqlformat = "rsqlparse.cli:main"
+
+[tool.maturin]
+python-source = "python"
+module-name = "rsqlparse._core"
+features = ["extension-module"]
+strip = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

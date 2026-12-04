@@ -1,0 +1,14 @@
+/target/
+/dist/
+/.venv/
+/.pytest_cache/
+/.benchmarks/
+/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.so
+*.pyd
+*.dylib
+*.egg-info/
+.DS_Store
