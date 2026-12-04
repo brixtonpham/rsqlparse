@@ -5,7 +5,7 @@
 [![Rust: zero unsafe](https://img.shields.io/badge/rust-forbid(unsafe__code)-orange.svg)](https://github.com/brixtonpham/rsqlparse/blob/main/src/lib.rs)
 [![Upstream Compatibility](https://img.shields.io/badge/upstream%20tests-537%2F537%20(100%25)-brightgreen.svg)](https://github.com/brixtonpham/rsqlparse#upstream-compatibility)
 
-**A blazing-fast, zero-dependency, ReDoS-immune O(n) Rust drop-in replacement for [`sqlparse`](https://github.com/andialbrecht/sqlparse).**
+**A zero-dependency, ReDoS-immune O(n) Rust drop-in replacement for [`sqlparse`](https://github.com/andialbrecht/sqlparse).**
 
 Upstream `sqlparse` (129.6M PyPI downloads/month) entered **end-of-maintenance** with v0.6.1 after a wave of 2026 DoS, ReDoS, and O(n²) security advisories. `rsqlparse` replaces the regex-driven lexer, statement splitter, 25-pass AST grouper, and SQL formatter with a hand-written linear-time Rust state machine (`#![forbid(unsafe_code)]`, zero non-PyO3 Cargo dependencies, `abi3-py39` wheels supporting Python 3.9–3.14):
 

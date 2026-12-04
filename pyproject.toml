@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "rsqlparse"
 version = "0.1.0"
-description = "Blazing-fast, zero-dependency, ReDoS-immune O(n) Rust drop-in replacement for sqlparse"
+description = "Zero-dependency, ReDoS-immune O(n) Rust drop-in replacement for sqlparse"
 readme = "README.md"
 license = { text = "BSD-3-Clause" }
 authors = [
