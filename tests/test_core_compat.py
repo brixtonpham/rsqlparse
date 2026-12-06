@@ -228,6 +228,56 @@ class TestParseAndAST:
         with pytest.raises(TypeError):
             rsqlparse.parse(12345)  # type: ignore[arg-type]
 
+    def test_sql_keyword_argument_compat(self):
+        assert rsqlparse.format(sql="select 1;", keyword_case="upper") == "SELECT 1;"
+        assert rsqlparse.split(sql="SELECT 1; SELECT 2;") == ["SELECT 1;", "SELECT 2;"]
+        stmts = rsqlparse.parse(sql="SELECT 1;")
+        assert len(stmts) == 1
+        assert str(stmts[0]) == "SELECT 1;"
+
+    def test_identifier_case_skips_builtin_types_and_placeholders(self):
+        q = "CREATE TABLE `orders` (`id` BIGINT UNSIGNED NOT NULL);"
+        assert rsqlparse.format(q, identifier_case="lower") == q
+
+        q_mixed = "CREATE TABLE `Orders` (`ID` BIGINT UNSIGNED NOT NULL);"
+        assert (
+            rsqlparse.format(q_mixed, identifier_case="lower")
+            == "CREATE TABLE `orders` (`id` BIGINT UNSIGNED NOT NULL);"
+        )
+
+        assert (
+            rsqlparse.format("SELECT :foo, %s, col FROM tbl", identifier_case="upper")
+            == "SELECT :foo, %s, COL FROM TBL"
+        )
+
+    @pytest.mark.parametrize(
+        "col",
+        ["day", "type", "month", "year"],
+    )
+    def test_reindent_order_by_keyword_named_columns(self, col):
+        q = f"select {col}, b from t order by {col} desc, b desc;"
+        upper = col.upper()
+        expected = f"SELECT {upper},\n       b\nFROM t\nORDER BY {upper} DESC, b DESC;"
+        assert rsqlparse.format(q, reindent=True, keyword_case="upper") == expected
+
+    def test_reindent_order_by_builtin_and_regular_columns(self):
+        assert (
+            rsqlparse.format(
+                "select date, b from t order by date desc, b desc;",
+                reindent=True,
+                keyword_case="upper",
+            )
+            == "SELECT date, b\nFROM t\nORDER BY date DESC, b DESC;"
+        )
+        assert (
+            rsqlparse.format(
+                "select status, b from t order by status desc, b desc;",
+                reindent=True,
+                keyword_case="upper",
+            )
+            == "SELECT status,\n       b\nFROM t\nORDER BY status DESC,\n         b DESC;"
+        )
+
 
 class TestCLI:
     def test_cli_format_file_and_inplace_error_preserves_file(self, tmp_path):

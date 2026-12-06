@@ -819,9 +819,12 @@ fn group_identifier_list(tlist: &mut Node, limits: GroupingLimits) -> Result<(),
             || is_numerical(tok)
             || is_string(tok)
             || is_name_or_placeholder(tok)
-            || tok
-                .token_kind()
-                .is_some_and(|k| k.is_keyword() || k.is_comment() || k == TokenKind::Wildcard)
+            || tok.token_kind().is_some_and(|k| {
+                matches!(
+                    k,
+                    TokenKind::Keyword | TokenKind::Comment | TokenKind::Wildcard
+                )
+            })
     };
 
     group_infix(

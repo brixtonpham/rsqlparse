@@ -8,7 +8,7 @@ from rsqlparse.lexer import Lexer, decode_input
 from rsqlparse.sql import GROUP_CLASSES_BY_ID, _make_token_fast
 from rsqlparse.tokens import TOKEN_TYPES_BY_ID
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "cli",
     "engine",
@@ -32,16 +32,16 @@ def _can_use_rust_fast_path() -> bool:
 
 
 def parse(
-    sql_text: Union[str, bytes, IO[str]], encoding: Optional[str] = None
+    sql: Union[str, bytes, IO[str]], encoding: Optional[str] = None
 ) -> Tuple[sql.Statement, ...]:
     """Parse sql and return a tuple of statements.
 
-    :param sql_text: A string, bytes, or file-like object containing SQL statements.
+    :param sql: A string, bytes, or file-like object containing SQL statements.
     :param encoding: The encoding of the statement (optional).
     :returns: A tuple of :class:`~rsqlparse.sql.Statement` instances.
     """
     if _can_use_rust_fast_path():
-        decoded = decode_input(sql_text, encoding)
+        decoded = decode_input(sql, encoding)
         return parse_py(
             decoded,
             TOKEN_TYPES_BY_ID,
@@ -50,7 +50,7 @@ def parse(
             engine.grouping.MAX_GROUPING_DEPTH,
             engine.grouping.MAX_GROUPING_TOKENS,
         )
-    return tuple(parsestream(sql_text, encoding))
+    return tuple(parsestream(sql, encoding))
 
 
 def parsestream(
@@ -80,11 +80,11 @@ def parsestream(
 
 
 def format(
-    sql_text: Union[str, bytes, IO[str]],
+    sql: Union[str, bytes, IO[str]],
     encoding: Optional[str] = None,
     **options: Any,
 ) -> str:
-    """Format *sql_text* according to *options*.
+    """Format *sql* according to *options*.
 
     :returns: The formatted SQL statement as string.
     """
@@ -93,7 +93,7 @@ def format(
         raise NotImplementedError
 
     if _can_use_rust_fast_path():
-        decoded = decode_input(sql_text, encoding)
+        decoded = decode_input(sql, encoding)
         return format_py(
             decoded,
             keyword_case=validated.get("keyword_case"),
@@ -122,24 +122,24 @@ def format(
     stack = engine.FilterStack()
     stack = formatter.build_filter_stack(stack, validated)
     stack.postprocess.append(filters.SerializerUnicode())
-    return "".join(stack.run(sql_text, encoding))
+    return "".join(stack.run(sql, encoding))
 
 
 def split(
-    sql_text: Union[str, bytes, IO[str]],
+    sql: Union[str, bytes, IO[str]],
     encoding: Optional[str] = None,
     strip_semicolon: bool = False,
 ) -> List[str]:
-    """Split *sql_text* into single statements.
+    """Split *sql* into single statements.
 
-    :param sql_text: A string, bytes, or file-like object containing SQL statements.
+    :param sql: A string, bytes, or file-like object containing SQL statements.
     :param encoding: The encoding of the statement (optional).
     :param strip_semicolon: If True, remove trailing semicolons (default: False).
     :returns: A list of strings.
     """
     if _can_use_rust_fast_path():
-        decoded = decode_input(sql_text, encoding)
+        decoded = decode_input(sql, encoding)
         return split_py(decoded, strip_semicolon)
 
     stack = engine.FilterStack(strip_semicolon=strip_semicolon)
-    return [str(stmt).strip() for stmt in stack.run(sql_text, encoding)]
+    return [str(stmt).strip() for stmt in stack.run(sql, encoding)]

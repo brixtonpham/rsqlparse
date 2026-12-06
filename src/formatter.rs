@@ -240,7 +240,7 @@ fn apply_token_filters(tokens: &mut [(TokenKind, String)], opts: &FormatOptions)
 
     if let Some(mode) = opts.identifier_case {
         for (kind, val) in tokens.iter_mut() {
-            if kind.is_name() || *kind == TokenKind::StringSymbol {
+            if matches!(*kind, TokenKind::Name | TokenKind::StringSymbol) {
                 let trimmed = val.trim();
                 if !trimmed.is_empty() && !trimmed.starts_with('"') {
                     *val = apply_case(val, mode);

@@ -345,4 +345,53 @@ mod tests {
         let err = parse_sql(&sql, GroupingLimits::default()).expect_err("should hit depth limit");
         assert!(err.0.contains("Maximum grouping depth exceeded"));
     }
+
+    #[test]
+    fn test_identifier_case_preserves_builtin_types_and_placeholders() {
+        let opts_lower = FormatOptions {
+            identifier_case: Some(CaseMode::Lower),
+            ..FormatOptions::default()
+        };
+        let out = rust_format_sql(
+            "CREATE TABLE `Orders` (`ID` BIGINT UNSIGNED NOT NULL);",
+            &opts_lower,
+            GroupingLimits::default(),
+        )
+        .expect("format should succeed");
+        assert_eq!(
+            out,
+            "CREATE TABLE `orders` (`id` BIGINT UNSIGNED NOT NULL);"
+        );
+
+        let opts_upper = FormatOptions {
+            identifier_case: Some(CaseMode::Upper),
+            ..FormatOptions::default()
+        };
+        let out_ph = rust_format_sql(
+            "SELECT :foo, %s, col FROM tbl",
+            &opts_upper,
+            GroupingLimits::default(),
+        )
+        .expect("format should succeed");
+        assert_eq!(out_ph, "SELECT :foo, %s, COL FROM TBL");
+    }
+
+    #[test]
+    fn test_reindent_order_by_keyword_named_column() {
+        let opts = FormatOptions {
+            keyword_case: Some(CaseMode::Upper),
+            reindent: true,
+            ..FormatOptions::default()
+        };
+        let out = rust_format_sql(
+            "select day, b from t order by day desc, b desc;",
+            &opts,
+            GroupingLimits::default(),
+        )
+        .expect("format should succeed");
+        assert_eq!(
+            out,
+            "SELECT DAY,\n       b\nFROM t\nORDER BY DAY DESC, b DESC;"
+        );
+    }
 }
