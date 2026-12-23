@@ -1,5 +1,8 @@
 # rsqlparse
 
+[![PyPI version](https://img.shields.io/pypi/v/rsqlparse.svg)](https://pypi.org/project/rsqlparse/)
+[![PyPI downloads/month](https://img.shields.io/pypi/dm/rsqlparse.svg)](https://pypistats.org/packages/rsqlparse)
+[![Total downloads](https://static.pepy.tech/badge/rsqlparse)](https://pepy.tech/projects/rsqlparse)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](https://github.com/brixtonpham/rsqlparse/blob/main/LICENSE)
 [![Python 3.9–3.14 (abi3)](https://img.shields.io/badge/python-3.9%E2%80%933.14%20(abi3)-blue.svg)](https://github.com/brixtonpham/rsqlparse/blob/main/pyproject.toml)
 [![Rust: zero unsafe](https://img.shields.io/badge/rust-forbid(unsafe__code)-orange.svg)](https://github.com/brixtonpham/rsqlparse/blob/main/src/lib.rs)
