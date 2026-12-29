@@ -270,7 +270,7 @@ mod py_bindings {
         PyTuple::new(py, py_stmts)
     }
 
-    #[pymodule]
+    #[pymodule(gil_used = false)]
     fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.add_function(wrap_pyfunction!(tokenize_py, m)?)?;
         m.add_function(wrap_pyfunction!(split_py, m)?)?;
